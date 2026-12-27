@@ -1,0 +1,78 @@
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block title %}Project: {{ project.name }}{% endblock %}
+{% block sidebar_title %}Client Management & Invoicing{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+<a href="{{ url_for('main.clients') }}">Clients</a>
+<a href="{{ url_for('main.projects') }}" class="active">Projects</a>
+<a href="{{ url_for('main.estimates') }}">Estimates</a>
+<a href="{{ url_for('main.invoices') }}">Invoices</a>
+<a href="{{ url_for('main.expenses') }}">Expenses</a>
+<a href="{{ url_for('main.services') }}">Services</a>
+<a href="{{ url_for('main.reports') }}">Reports</a>
+{% endblock %}
+{% block content %}
+<div class="header">
+  <div>
+    <a href="{{ url_for('main.projects') }}" style="font-size:12px;color:var(--muted);">← Projects</a>
+    <h1 style="font-size:1.3rem;font-weight:700;margin-top:4px;">{{ project.name }}</h1>
+  </div>
+</div>
+
+<div class="card">
+  <div><strong>Client:</strong> <a href="{{ url_for('main.client_detail', client_id=project.client_id) }}">{{ project.client.name }}</a></div>
+  <div style="margin-top:6px;"><strong>Status:</strong> <span class="badge badge-blue">{{ project.status }}</span></div>
+  {% if project.start_date %}<div style="margin-top:6px;"><strong>Start:</strong> {{ project.start_date }}</div>{% endif %}
+  {% if project.end_date %}<div style="margin-top:6px;"><strong>End:</strong> {{ project.end_date }}</div>{% endif %}
+  {% if project.description %}<div style="margin-top:8px;color:var(--muted);font-size:13px;">{{ project.description }}</div>{% endif %}
+</div>
+
+<h2 style="font-size:1rem;font-weight:700;margin:20px 0 10px;">Invoices</h2>
+{% if invoices %}
+<div class="card" style="padding:0;">
+  <table>
+    <thead><tr><th>Number</th><th>Total</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for inv in invoices %}
+    <tr>
+      <td><a href="{{ url_for('main.invoice_detail', invoice_id=inv.id) }}">{{ inv.number }}</a></td>
+      <td>${{ "%.2f"|format(inv.total|float) }}</td>
+      <td>${{ "%.2f"|format(inv.balance_due|float) }}</td>
+      <td>
+        {% if inv.status == 'paid' %}<span class="badge badge-green">paid</span>
+        {% elif inv.status == 'partial' %}<span class="badge badge-yellow">partial</span>
+        {% else %}<span class="badge badge-blue">{{ inv.status }}</span>{% endif %}
+      </td>
+      <td><a href="{{ url_for('main.invoice_detail', invoice_id=inv.id) }}" class="btn" style="font-size:11px;">View</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p style="color:var(--muted);font-size:13px;">No invoices for this project.</p>
+{% endif %}
+
+<h2 style="font-size:1rem;font-weight:700;margin:20px 0 10px;">Estimates</h2>
+{% if estimates %}
+<div class="card" style="padding:0;">
+  <table>
+    <thead><tr><th>Number</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for est in estimates %}
+    <tr>
+      <td><a href="{{ url_for('main.estimate_detail', estimate_id=est.id) }}">{{ est.number }}</a></td>
+      <td>${{ "%.2f"|format(est.total|float) }}</td>
+      <td><span class="badge badge-blue">{{ est.status }}</span></td>
+      <td><a href="{{ url_for('main.estimate_detail', estimate_id=est.id) }}" class="btn" style="font-size:11px;">View</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p style="color:var(--muted);font-size:13px;">No estimates for this project.</p>
+{% endif %}
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% endblock %}

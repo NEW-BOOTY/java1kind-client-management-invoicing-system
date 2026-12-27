@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice {{ invoice.number }} — JAVA1KIND™</title>
+<style>
+body { font-family: -apple-system, "Segoe UI", sans-serif; font-size: 13px; color: #1f2328; max-width: 800px; margin: 40px auto; padding: 20px; }
+.logo { font-size: 1.4rem; font-weight: 700; color: #3b82d4; margin-bottom: 4px; }
+.invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; }
+.invoice-meta { text-align: right; }
+h2 { font-size: 1rem; margin: 24px 0 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+th { background: #f7f8fa; font-weight: 600; }
+.right { text-align: right; }
+.total-row { font-weight: 700; font-size: 1rem; }
+.badge-paid { background: #dcfce7; color: #16a34a; padding: 2px 8px; border-radius: 12px; }
+.badge-partial { background: #fef3c7; color: #d97706; padding: 2px 8px; border-radius: 12px; }
+.badge-overdue { background: #fee2e2; color: #dc2626; padding: 2px 8px; border-radius: 12px; }
+.badge-other { background: #dbeafe; color: #3b82d4; padding: 2px 8px; border-radius: 12px; }
+footer { margin-top: 48px; border-top: 1px solid #e5e7eb; padding-top: 12px; color: #57606a; font-size: 11px; text-align: center; }
+@media print { body { margin: 0; } }
+</style>
+</head>
+<body>
+
+<div class="invoice-header">
+  <div>
+    <div class="logo">JAVA1KIND™</div>
+    <div style="color:#57606a;font-size:12px;">Client Management &amp; Invoicing System</div>
+  </div>
+  <div class="invoice-meta">
+    <div style="font-size:1.5rem;font-weight:700;">INVOICE</div>
+    <div style="font-size:1rem;font-weight:600;"># {{ invoice.number }}</div>
+    <div style="margin-top:8px;">
+      {% if invoice.status == 'paid' %}<span class="badge-paid">PAID</span>
+      {% elif invoice.status == 'partial' %}<span class="badge-partial">PARTIAL</span>
+      {% elif invoice.status == 'overdue' %}<span class="badge-overdue">OVERDUE</span>
+      {% else %}<span class="badge-other">{{ invoice.status|upper }}</span>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+  <div>
+    <strong>Bill To:</strong><br>
+    {{ invoice.client.name }}<br>
+    {% if invoice.client.company %}{{ invoice.client.company }}<br>{% endif %}
+    {% if invoice.client.email %}{{ invoice.client.email }}<br>{% endif %}
+    {% if invoice.client.phone %}{{ invoice.client.phone }}{% endif %}
+  </div>
+  <div>
+    <strong>Invoice Date:</strong> {{ invoice.created_at.strftime('%B %d, %Y') }}<br>
+    {% if invoice.due_date %}<strong>Due Date:</strong> {{ invoice.due_date }}<br>{% endif %}
+    {% if invoice.project_id %}<strong>Project:</strong> {{ invoice.project.name }}{% endif %}
+  </div>
+</div>
+
+<h2>Line Items</h2>
+<table>
+  <thead>
+    <tr><th>Description</th><th class="right">Qty</th><th class="right">Unit Price</th><th class="right">Total</th></tr>
+  </thead>
+  <tbody>
+  {% for li in line_items %}
+  <tr>
+    <td>{{ li.description }}</td>
+    <td class="right">{{ "%.2f"|format(li.quantity|float) }}</td>
+    <td class="right">${{ "%.2f"|format(li.unit_price|float) }}</td>
+    <td class="right">${{ "%.2f"|format(li.total|float) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3" class="right"><strong>Subtotal</strong></td><td class="right">${{ "%.2f"|format(invoice.subtotal|float) }}</td></tr>
+    {% if invoice.tax_rate and invoice.tax_rate|float > 0 %}
+    <tr><td colspan="3" class="right">Tax ({{ "%.2f"|format(invoice.tax_rate|float) }}%)</td>
+        <td class="right">${{ "%.2f"|format((invoice.total|float - invoice.subtotal|float)) }}</td></tr>
+    {% endif %}
+    <tr class="total-row"><td colspan="3" class="right">TOTAL</td><td class="right">${{ "%.2f"|format(invoice.total|float) }}</td></tr>
+    <tr><td colspan="3" class="right" style="color:#16a34a;">Paid</td><td class="right" style="color:#16a34a;">${{ "%.2f"|format(invoice.amount_paid|float) }}</td></tr>
+    <tr class="total-row" style="color:#d97706;"><td colspan="3" class="right">Balance Due</td><td class="right">${{ "%.2f"|format(invoice.balance_due|float) }}</td></tr>
+  </tfoot>
+</table>
+
+{% if payments %}
+<h2>Payment History</h2>
+<table>
+  <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead>
+  <tbody>
+  {% for p in payments %}
+  <tr>
+    <td>{{ p.payment_date }}</td>
+    <td>${{ "%.2f"|format(p.amount|float) }}</td>
+    <td>{{ p.method }}</td>
+    <td>{{ p.reference or '—' }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if invoice.notes %}
+<h2>Notes</h2>
+<p>{{ invoice.notes }}</p>
+{% endif %}
+
+<footer>
+  Copyright &copy; Devin B. Royal. All Rights Reserved. &mdash; JAVA1KIND™ Client Management &amp; Invoicing System &mdash; J1K-CMI-006
+  <br>IMPORTANT: This document is for informational purposes only. Consult a qualified accountant for tax and compliance requirements.
+</footer>
+<script>window.onload = function() { window.print(); }</script>
+</body>
+</html>
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->

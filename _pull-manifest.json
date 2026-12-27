@@ -1,0 +1,186 @@
+{
+  "remote": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING",
+  "files": [
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/CHANGELOG.md",
+      "listed_size": 510,
+      "written_size": 510
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/INSTALL.md",
+      "listed_size": 549,
+      "written_size": 549
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/LICENSE.md",
+      "listed_size": 405,
+      "written_size": 405
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/QUICKSTART.md",
+      "listed_size": 608,
+      "written_size": 608
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/README.md",
+      "listed_size": 225,
+      "written_size": 225
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/SECURITY.md",
+      "listed_size": 597,
+      "written_size": 597
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/START-HERE.md",
+      "listed_size": 742,
+      "written_size": 742
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/SUPPORT.md",
+      "listed_size": 664,
+      "written_size": 664
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/VERSION",
+      "listed_size": 6,
+      "written_size": 6
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/install.sh",
+      "listed_size": 666,
+      "written_size": 666
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/migrations/001_initial.sql",
+      "listed_size": 223,
+      "written_size": 223
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/requirements.txt",
+      "listed_size": 186,
+      "written_size": 186
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/app.py",
+      "listed_size": 34183,
+      "written_size": 34183
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/core/crm_engine.py",
+      "listed_size": 12763,
+      "written_size": 12763
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/base.html",
+      "listed_size": 3956,
+      "written_size": 3956
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/client_detail.html",
+      "listed_size": 6928,
+      "written_size": 6928
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/clients.html",
+      "listed_size": 3285,
+      "written_size": 3285
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/dashboard.html",
+      "listed_size": 4802,
+      "written_size": 4802
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/estimate_detail.html",
+      "listed_size": 6072,
+      "written_size": 6072
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/estimates.html",
+      "listed_size": 3656,
+      "written_size": 3656
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/expenses.html",
+      "listed_size": 3636,
+      "written_size": 3636
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/invoice_detail.html",
+      "listed_size": 9168,
+      "written_size": 9168
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/invoice_print.html",
+      "listed_size": 5342,
+      "written_size": 5342
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/invoices.html",
+      "listed_size": 4091,
+      "written_size": 4091
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/list.html",
+      "listed_size": 2592,
+      "written_size": 2592
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/login.html",
+      "listed_size": 780,
+      "written_size": 780
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/project_detail.html",
+      "listed_size": 3570,
+      "written_size": 3570
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/projects.html",
+      "listed_size": 3463,
+      "written_size": 3463
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/reports.html",
+      "listed_size": 4447,
+      "written_size": 4447
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/services.html",
+      "listed_size": 2731,
+      "written_size": 2731
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/src/templates/setup.html",
+      "listed_size": 1421,
+      "written_size": 1421
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/start.sh",
+      "listed_size": 804,
+      "written_size": 804
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/status.sh",
+      "listed_size": 424,
+      "written_size": 424
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/stop.sh",
+      "listed_size": 378,
+      "written_size": 378
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/tests/test_crm_engine.py",
+      "listed_size": 10250,
+      "written_size": 10250
+    },
+    {
+      "path": "/Volumes/INTELLECTUAL-PROPERTY/*NEW/new/JAVA1KIND-COMMERCIAL-SOFTWARE-PORTFOLIO/PRODUCTS/06-CLIENT-MANAGEMENT-INVOICING/uninstall.sh",
+      "listed_size": 415,
+      "written_size": 415
+    }
+  ],
+  "skipped": []
+}

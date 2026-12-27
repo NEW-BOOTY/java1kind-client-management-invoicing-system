@@ -1,0 +1,117 @@
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block sidebar_title %}Client Management & Invoicing{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('main.dashboard') }}" class="active">Dashboard</a>
+<a href="{{ url_for('main.clients') }}">Clients</a>
+<a href="{{ url_for('main.projects') }}">Projects</a>
+<a href="{{ url_for('main.estimates') }}">Estimates</a>
+<a href="{{ url_for('main.invoices') }}">Invoices</a>
+<a href="{{ url_for('main.expenses') }}">Expenses</a>
+<a href="{{ url_for('main.services') }}">Services</a>
+<a href="{{ url_for('main.reports') }}">Reports</a>
+{% endblock %}
+{% block content %}
+<div class="header">
+  <h1 style="font-size:1.3rem;font-weight:700;">Dashboard</h1>
+  <span style="font-size:12px;color:var(--muted);">J1K-CMI-006 &mdash; Client Management &amp; Invoicing</span>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="value">{{ client_count }}</div>
+    <div class="label">Clients</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ project_count }}</div>
+    <div class="label">Projects</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ invoice_count }}</div>
+    <div class="label">Invoices</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ estimate_count }}</div>
+    <div class="label">Estimates</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:var(--success);">${{ paid_total }}</div>
+    <div class="label">Total Paid</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:var(--warning);">${{ outstanding }}</div>
+    <div class="label">Outstanding</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:var(--danger);">${{ expense_total }}</div>
+    <div class="label">Expenses</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-size:0.9rem;font-weight:700;">Recent Invoices</h2>
+      <a href="{{ url_for('main.invoices') }}" class="btn">View All</a>
+    </div>
+    {% if recent_invoices %}
+    <table>
+      <thead><tr><th>Number</th><th>Client</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for inv in recent_invoices %}
+      <tr>
+        <td><a href="{{ url_for('main.invoice_detail', invoice_id=inv.id) }}">{{ inv.number }}</a></td>
+        <td>{{ inv.client.name }}</td>
+        <td>${{ "%.2f"|format(inv.total|float) }}</td>
+        <td>
+          {% if inv.status == 'paid' %}<span class="badge badge-green">paid</span>
+          {% elif inv.status == 'partial' %}<span class="badge badge-yellow">partial</span>
+          {% elif inv.status == 'overdue' %}<span class="badge badge-red">overdue</span>
+          {% else %}<span class="badge badge-blue">{{ inv.status }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--muted);font-size:13px;">No invoices yet. <a href="{{ url_for('main.invoices') }}">Create one</a>.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-size:0.9rem;font-weight:700;">Recent Clients</h2>
+      <a href="{{ url_for('main.clients') }}" class="btn">View All</a>
+    </div>
+    {% if recent_clients %}
+    <table>
+      <thead><tr><th>Name</th><th>Company</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for c in recent_clients %}
+      <tr>
+        <td><a href="{{ url_for('main.client_detail', client_id=c.id) }}">{{ c.name }}</a></td>
+        <td>{{ c.company or '—' }}</td>
+        <td>
+          {% if c.status == 'active' %}<span class="badge badge-green">active</span>
+          {% else %}<span class="badge badge-yellow">{{ c.status }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--muted);font-size:13px;">No clients yet. <a href="{{ url_for('main.clients') }}">Add one</a>.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+  <a href="{{ url_for('main.clients') }}" class="btn btn-primary">+ New Client</a>
+  <a href="{{ url_for('main.invoices') }}" class="btn btn-primary">+ New Invoice</a>
+  <a href="{{ url_for('main.estimates') }}" class="btn btn-primary">+ New Estimate</a>
+  <a href="{{ url_for('main.projects') }}" class="btn btn-primary">+ New Project</a>
+  <a href="{{ url_for('main.reports') }}" class="btn">View Reports</a>
+</div>
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% endblock %}

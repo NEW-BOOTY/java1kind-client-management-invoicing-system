@@ -1,0 +1,117 @@
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block title %}Estimate {{ estimate.number }}{% endblock %}
+{% block sidebar_title %}Client Management & Invoicing{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+<a href="{{ url_for('main.clients') }}">Clients</a>
+<a href="{{ url_for('main.projects') }}">Projects</a>
+<a href="{{ url_for('main.estimates') }}" class="active">Estimates</a>
+<a href="{{ url_for('main.invoices') }}">Invoices</a>
+<a href="{{ url_for('main.expenses') }}">Expenses</a>
+<a href="{{ url_for('main.services') }}">Services</a>
+<a href="{{ url_for('main.reports') }}">Reports</a>
+{% endblock %}
+{% block content %}
+<div class="header">
+  <div>
+    <a href="{{ url_for('main.estimates') }}" style="font-size:12px;color:var(--muted);">← Estimates</a>
+    <h1 style="font-size:1.3rem;font-weight:700;margin-top:4px;">Estimate {{ estimate.number }}</h1>
+  </div>
+  <div style="display:flex;gap:8px;">
+    {% if estimate.status not in ('accepted',) %}
+    <form method="POST" action="{{ url_for('main.estimate_convert', estimate_id=estimate.id) }}" style="display:inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary" onclick="return confirm('Convert to invoice?')">↗ Convert to Invoice</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;">
+  <div>
+    <div class="card">
+      <div style="font-size:1rem;font-weight:600;margin-bottom:8px;">
+        Client: <a href="{{ url_for('main.client_detail', client_id=estimate.client_id) }}">{{ estimate.client.name }}</a>
+      </div>
+      {% if estimate.project_id %}
+      <div style="font-size:13px;color:var(--muted);">Project: {{ estimate.project.name }}</div>
+      {% endif %}
+      <div style="margin-top:8px;">
+        {% if estimate.status == 'accepted' %}<span class="badge badge-green">Accepted</span>
+        {% elif estimate.status == 'rejected' %}<span class="badge badge-red">Rejected</span>
+        {% elif estimate.status == 'sent' %}<span class="badge badge-yellow">Sent</span>
+        {% else %}<span class="badge badge-blue">{{ estimate.status }}</span>{% endif %}
+      </div>
+      {% if estimate.notes %}<p style="margin-top:8px;font-size:13px;color:var(--muted);">{{ estimate.notes }}</p>{% endif %}
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">Line Items</h2>
+      {% if line_items %}
+      <table>
+        <thead><tr><th>Description</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Total</th></tr></thead>
+        <tbody>
+        {% for li in line_items %}
+        <tr>
+          <td>{{ li.description }}</td>
+          <td style="text-align:right;">{{ "%.2f"|format(li.quantity|float) }}</td>
+          <td style="text-align:right;">${{ "%.2f"|format(li.unit_price|float) }}</td>
+          <td style="text-align:right;">${{ "%.2f"|format(li.total|float) }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3" style="text-align:right;font-weight:600;">Subtotal</td><td style="text-align:right;">${{ "%.2f"|format(estimate.subtotal|float) }}</td></tr>
+          {% if estimate.tax_rate and estimate.tax_rate|float > 0 %}
+          <tr><td colspan="3" style="text-align:right;">Tax ({{ "%.2f"|format(estimate.tax_rate|float) }}%)</td>
+              <td style="text-align:right;">${{ "%.2f"|format((estimate.total|float - estimate.subtotal|float)) }}</td></tr>
+          {% endif %}
+          <tr style="font-weight:700;"><td colspan="3" style="text-align:right;">TOTAL</td><td style="text-align:right;">${{ "%.2f"|format(estimate.total|float) }}</td></tr>
+        </tfoot>
+      </table>
+      {% else %}
+      <p style="color:var(--muted);font-size:13px;">No line items yet.</p>
+      {% endif %}
+
+      <h3 style="font-size:0.85rem;font-weight:700;margin:16px 0 10px;">Add Line Item</h3>
+      <form method="POST" action="{{ url_for('main.estimate_add_line', estimate_id=estimate.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end;">
+          <div class="field"><label>Description</label><input name="description" required type="text"></div>
+          <div class="field"><label>Qty</label><input name="quantity" type="number" step="0.01" value="1" required></div>
+          <div class="field"><label>Unit Price ($)</label><input name="unit_price" type="number" step="0.01" value="0" required></div>
+          <button type="submit" class="btn btn-primary" style="margin-bottom:1px;">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3 style="font-size:0.85rem;font-weight:700;margin-bottom:12px;">Summary</h3>
+      <div style="font-size:13px;">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
+          <span>Subtotal</span><span>${{ "%.2f"|format(estimate.subtotal|float) }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-weight:700;">
+          <span>Total</span><span>${{ "%.2f"|format(estimate.total|float) }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:0.85rem;font-weight:700;margin-bottom:8px;">Actions</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        {% if estimate.status not in ('accepted',) %}
+        <form method="POST" action="{{ url_for('main.estimate_convert', estimate_id=estimate.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary" style="width:100%;" onclick="return confirm('Convert to invoice?')">↗ Convert to Invoice</button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('main.client_detail', client_id=estimate.client_id) }}" class="btn">View Client</a>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+{% endblock %}

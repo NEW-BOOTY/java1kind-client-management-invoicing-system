@@ -1,0 +1,72 @@
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block title %}Clients{% endblock %}
+{% block sidebar_title %}Client Management & Invoicing{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+<a href="{{ url_for('main.clients') }}" class="active">Clients</a>
+<a href="{{ url_for('main.projects') }}">Projects</a>
+<a href="{{ url_for('main.estimates') }}">Estimates</a>
+<a href="{{ url_for('main.invoices') }}">Invoices</a>
+<a href="{{ url_for('main.expenses') }}">Expenses</a>
+<a href="{{ url_for('main.services') }}">Services</a>
+<a href="{{ url_for('main.reports') }}">Reports</a>
+{% endblock %}
+{% block content %}
+<div class="header">
+  <h1 style="font-size:1.3rem;font-weight:700;">Clients</h1>
+  <button onclick="document.getElementById('add-client').style.display='block'" class="btn btn-primary">+ Add Client</button>
+</div>
+
+<div class="card" id="add-client" style="display:none;margin-bottom:16px;">
+  <h2 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">New Client</h2>
+  <form method="POST" action="{{ url_for('main.clients') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="field"><label>Name *</label><input name="name" required type="text"></div>
+      <div class="field"><label>Email</label><input name="email" type="email"></div>
+      <div class="field"><label>Company</label><input name="company" type="text"></div>
+      <div class="field"><label>Phone</label><input name="phone" type="tel"></div>
+      <div class="field" style="grid-column:span 2;"><label>Address</label><textarea name="address" rows="2"></textarea></div>
+      <div class="field" style="grid-column:span 2;"><label>Notes</label><textarea name="notes" rows="2"></textarea></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button type="submit" class="btn btn-primary">Save Client</button>
+      <button type="button" onclick="document.getElementById('add-client').style.display='none'" class="btn">Cancel</button>
+    </div>
+  </form>
+</div>
+
+{% if clients %}
+<div class="card" style="padding:0;">
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    {% for c in clients %}
+    <tr>
+      <td><a href="{{ url_for('main.client_detail', client_id=c.id) }}" style="font-weight:600;">{{ c.name }}</a></td>
+      <td>{{ c.company or '—' }}</td>
+      <td>{{ c.email or '—' }}</td>
+      <td>{{ c.phone or '—' }}</td>
+      <td>
+        {% if c.status == 'active' %}<span class="badge badge-green">active</span>
+        {% else %}<span class="badge badge-yellow">{{ c.status }}</span>{% endif %}
+      </td>
+      <td>
+        <a href="{{ url_for('main.client_detail', client_id=c.id) }}" class="btn" style="font-size:12px;">View</a>
+        <a href="{{ url_for('main.invoices') }}?client_id={{ c.id }}" class="btn" style="font-size:12px;">Invoice</a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <p style="color:var(--muted);">No clients yet. Add your first client above.</p>
+</div>
+{% endif %}
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+{% endblock %}

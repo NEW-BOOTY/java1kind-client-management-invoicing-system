@@ -1,0 +1,115 @@
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block sidebar_title %}Client Management & Invoicing{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+<a href="{{ url_for('main.clients') }}">Clients</a>
+<a href="{{ url_for('main.projects') }}">Projects</a>
+<a href="{{ url_for('main.estimates') }}">Estimates</a>
+<a href="{{ url_for('main.invoices') }}">Invoices</a>
+<a href="{{ url_for('main.expenses') }}">Expenses</a>
+<a href="{{ url_for('main.services') }}">Services</a>
+<a href="{{ url_for('main.reports') }}" class="active">Reports</a>
+{% endblock %}
+{% block content %}
+<div class="header">
+  <h1 style="font-size:1.3rem;font-weight:700;">Business Reports</h1>
+</div>
+
+<!-- Revenue Summary -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="value" style="color:var(--accent);">${{ "%.2f"|format(total_invoiced|float) }}</div>
+    <div class="label">Total Invoiced</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:var(--success);">${{ "%.2f"|format(total_paid|float) }}</div>
+    <div class="label">Total Collected</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:var(--warning);">${{ "%.2f"|format(total_outstanding|float) }}</div>
+    <div class="label">Outstanding</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:var(--danger);">${{ "%.2f"|format(total_expenses|float) }}</div>
+    <div class="label">Total Expenses</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:{% if net_profit >= 0 %}var(--success){% else %}var(--danger){% endif %};">
+      ${{ "%.2f"|format(net_profit|float) }}
+    </div>
+    <div class="label">Net Profit</div>
+  </div>
+</div>
+
+<!-- Invoice Status -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+  <div class="card">
+    <h2 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">Invoice Status Breakdown</h2>
+    {% if status_counts %}
+    <table>
+      <thead><tr><th>Status</th><th>Count</th></tr></thead>
+      <tbody>
+      {% for status, count in status_counts %}
+      <tr>
+        <td>
+          {% if status == 'paid' %}<span class="badge badge-green">{{ status }}</span>
+          {% elif status == 'partial' %}<span class="badge badge-yellow">{{ status }}</span>
+          {% elif status == 'overdue' %}<span class="badge badge-red">{{ status }}</span>
+          {% else %}<span class="badge badge-blue">{{ status }}</span>{% endif %}
+        </td>
+        <td>{{ count }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--muted);font-size:13px;">No invoice data.</p>
+    {% endif %}
+  </div>
+
+  <!-- Expenses by Category -->
+  <div class="card">
+    <h2 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">Expenses by Category</h2>
+    {% if expense_by_cat %}
+    <table>
+      <thead><tr><th>Category</th><th style="text-align:right;">Total</th></tr></thead>
+      <tbody>
+      {% for cat, amount in expense_by_cat %}
+      <tr>
+        <td>{{ cat }}</td>
+        <td style="text-align:right;">${{ "%.2f"|format(amount|float) }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--muted);font-size:13px;">No expense data.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Revenue by Client -->
+<div class="card" style="margin-top:16px;">
+  <h2 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">Revenue by Client</h2>
+  {% if client_totals %}
+  <table>
+    <thead><tr><th>Client</th><th style="text-align:right;">Total Invoiced</th><th style="text-align:right;">Total Paid</th><th style="text-align:right;">Outstanding</th></tr></thead>
+    <tbody>
+    {% for name, invoiced, paid in client_totals %}
+    <tr>
+      <td>{{ name }}</td>
+      <td style="text-align:right;">${{ "%.2f"|format((invoiced or 0)|float) }}</td>
+      <td style="text-align:right;color:var(--success);">${{ "%.2f"|format((paid or 0)|float) }}</td>
+      <td style="text-align:right;color:var(--warning);">${{ "%.2f"|format(((invoiced or 0) - (paid or 0))|float) }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted);font-size:13px;">No client revenue data.</p>
+  {% endif %}
+</div>
+<!-- Copyright © Devin B. Royal. All Rights Reserved. -->
+{% endblock %}

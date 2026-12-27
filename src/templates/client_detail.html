@@ -1,0 +1,136 @@
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block title %}{{ client.name }}{% endblock %}
+{% block sidebar_title %}Client Management & Invoicing{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+<a href="{{ url_for('main.clients') }}" class="active">Clients</a>
+<a href="{{ url_for('main.projects') }}">Projects</a>
+<a href="{{ url_for('main.estimates') }}">Estimates</a>
+<a href="{{ url_for('main.invoices') }}">Invoices</a>
+<a href="{{ url_for('main.expenses') }}">Expenses</a>
+<a href="{{ url_for('main.services') }}">Services</a>
+<a href="{{ url_for('main.reports') }}">Reports</a>
+{% endblock %}
+{% block content %}
+<div class="header">
+  <div>
+    <a href="{{ url_for('main.clients') }}" style="font-size:12px;color:var(--muted);">← Clients</a>
+    <h1 style="font-size:1.3rem;font-weight:700;margin-top:4px;">{{ client.name }}</h1>
+  </div>
+  <button onclick="document.getElementById('edit-form').style.display='block'" class="btn">Edit Client</button>
+</div>
+
+<div id="edit-form" style="display:none;" class="card">
+  <h2 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">Edit Client</h2>
+  <form method="POST" action="{{ url_for('main.client_edit', client_id=client.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="field"><label>Name</label><input name="name" value="{{ client.name }}" required></div>
+      <div class="field"><label>Email</label><input name="email" type="email" value="{{ client.email }}"></div>
+      <div class="field"><label>Company</label><input name="company" value="{{ client.company }}"></div>
+      <div class="field"><label>Phone</label><input name="phone" value="{{ client.phone }}"></div>
+      <div class="field"><label>Status</label>
+        <select name="status">
+          <option value="active" {% if client.status=='active' %}selected{% endif %}>Active</option>
+          <option value="inactive" {% if client.status=='inactive' %}selected{% endif %}>Inactive</option>
+          <option value="prospect" {% if client.status=='prospect' %}selected{% endif %}>Prospect</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column:span 2;"><label>Address</label><textarea name="address" rows="2">{{ client.address }}</textarea></div>
+      <div class="field" style="grid-column:span 2;"><label>Notes</label><textarea name="notes" rows="2">{{ client.notes }}</textarea></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <button type="button" onclick="document.getElementById('edit-form').style.display='none'" class="btn">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<div class="stat-grid" style="margin-bottom:20px;">
+  <div class="stat-card"><div class="value">{{ projects|length }}</div><div class="label">Projects</div></div>
+  <div class="stat-card"><div class="value">{{ invoices|length }}</div><div class="label">Invoices</div></div>
+  <div class="stat-card"><div class="value" style="color:var(--accent);">${{ "%.2f"|format(total_billed|float) }}</div><div class="label">Total Billed</div></div>
+  <div class="stat-card"><div class="value" style="color:var(--success);">${{ "%.2f"|format(total_paid|float) }}</div><div class="label">Paid</div></div>
+  <div class="stat-card"><div class="value" style="color:var(--warning);">${{ "%.2f"|format(outstanding|float) }}</div><div class="label">Outstanding</div></div>
+</div>
+
+<div class="card">
+  <div class="field"><strong>Email:</strong> {{ client.email or '—' }}</div>
+  <div class="field"><strong>Company:</strong> {{ client.company or '—' }}</div>
+  <div class="field"><strong>Phone:</strong> {{ client.phone or '—' }}</div>
+  {% if client.address %}<div class="field"><strong>Address:</strong> {{ client.address }}</div>{% endif %}
+  {% if client.notes %}<div class="field"><strong>Notes:</strong> {{ client.notes }}</div>{% endif %}
+</div>
+
+<h2 style="font-size:1rem;font-weight:700;margin:20px 0 10px;">Projects</h2>
+{% if projects %}
+<div class="card" style="padding:0;">
+  <table>
+    <thead><tr><th>Name</th><th>Status</th><th>Start</th><th>End</th></tr></thead>
+    <tbody>
+    {% for p in projects %}
+    <tr>
+      <td><a href="{{ url_for('main.project_detail', project_id=p.id) }}">{{ p.name }}</a></td>
+      <td><span class="badge badge-blue">{{ p.status }}</span></td>
+      <td>{{ p.start_date or '—' }}</td>
+      <td>{{ p.end_date or '—' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p style="color:var(--muted);font-size:13px;">No projects. <a href="{{ url_for('main.projects') }}">Create one</a>.</p>
+{% endif %}
+
+<h2 style="font-size:1rem;font-weight:700;margin:20px 0 10px;">Invoices</h2>
+{% if invoices %}
+<div class="card" style="padding:0;">
+  <table>
+    <thead><tr><th>Number</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for inv in invoices %}
+    <tr>
+      <td><a href="{{ url_for('main.invoice_detail', invoice_id=inv.id) }}">{{ inv.number }}</a></td>
+      <td>${{ "%.2f"|format(inv.total|float) }}</td>
+      <td>${{ "%.2f"|format(inv.amount_paid|float) }}</td>
+      <td>${{ "%.2f"|format(inv.balance_due|float) }}</td>
+      <td>
+        {% if inv.status == 'paid' %}<span class="badge badge-green">paid</span>
+        {% elif inv.status == 'partial' %}<span class="badge badge-yellow">partial</span>
+        {% elif inv.status == 'overdue' %}<span class="badge badge-red">overdue</span>
+        {% else %}<span class="badge badge-blue">{{ inv.status }}</span>{% endif %}
+      </td>
+      <td><a href="{{ url_for('main.invoice_detail', invoice_id=inv.id) }}" class="btn" style="font-size:11px;">View</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p style="color:var(--muted);font-size:13px;">No invoices. <a href="{{ url_for('main.invoices') }}">Create one</a>.</p>
+{% endif %}
+
+<h2 style="font-size:1rem;font-weight:700;margin:20px 0 10px;">Estimates</h2>
+{% if estimates %}
+<div class="card" style="padding:0;">
+  <table>
+    <thead><tr><th>Number</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for est in estimates %}
+    <tr>
+      <td><a href="{{ url_for('main.estimate_detail', estimate_id=est.id) }}">{{ est.number }}</a></td>
+      <td>${{ "%.2f"|format(est.total|float) }}</td>
+      <td><span class="badge badge-blue">{{ est.status }}</span></td>
+      <td><a href="{{ url_for('main.estimate_detail', estimate_id=est.id) }}" class="btn" style="font-size:11px;">View</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p style="color:var(--muted);font-size:13px;">No estimates. <a href="{{ url_for('main.estimates') }}">Create one</a>.</p>
+{% endif %}
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+{% endblock %}

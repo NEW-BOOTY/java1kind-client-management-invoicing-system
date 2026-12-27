@@ -1,0 +1,79 @@
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block title %}Estimates{% endblock %}
+{% block sidebar_title %}Client Management & Invoicing{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+<a href="{{ url_for('main.clients') }}">Clients</a>
+<a href="{{ url_for('main.projects') }}">Projects</a>
+<a href="{{ url_for('main.estimates') }}" class="active">Estimates</a>
+<a href="{{ url_for('main.invoices') }}">Invoices</a>
+<a href="{{ url_for('main.expenses') }}">Expenses</a>
+<a href="{{ url_for('main.services') }}">Services</a>
+<a href="{{ url_for('main.reports') }}">Reports</a>
+{% endblock %}
+{% block content %}
+<div class="header">
+  <h1 style="font-size:1.3rem;font-weight:700;">Estimates</h1>
+  <button onclick="document.getElementById('new-estimate').style.display='block'" class="btn btn-primary">+ New Estimate</button>
+</div>
+
+<div class="card" id="new-estimate" style="display:none;margin-bottom:16px;">
+  <h2 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">New Estimate</h2>
+  <form method="POST" action="{{ url_for('main.estimates') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+      <div class="field"><label>Client *</label>
+        <select name="client_id" required>
+          <option value="">Select client…</option>
+          {% for c in clients %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>Project (optional)</label>
+        <select name="project_id">
+          <option value="">None</option>
+          {% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label>Tax Rate (%)</label><input name="tax_rate" type="number" step="0.01" value="0"></div>
+      <div class="field" style="grid-column:span 3;"><label>Notes</label><textarea name="notes" rows="2"></textarea></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button type="submit" class="btn btn-primary">Create Estimate</button>
+      <button type="button" onclick="document.getElementById('new-estimate').style.display='none'" class="btn">Cancel</button>
+    </div>
+  </form>
+</div>
+
+{% if estimates %}
+<div class="card" style="padding:0;">
+  <table>
+    <thead>
+      <tr><th>Number</th><th>Client</th><th>Total</th><th>Status</th><th>Created</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for est in estimates %}
+    <tr>
+      <td><a href="{{ url_for('main.estimate_detail', estimate_id=est.id) }}" style="font-weight:600;">{{ est.number }}</a></td>
+      <td><a href="{{ url_for('main.client_detail', client_id=est.client_id) }}">{{ est.client.name }}</a></td>
+      <td>${{ "%.2f"|format(est.total|float) }}</td>
+      <td>
+        {% if est.status == 'accepted' %}<span class="badge badge-green">accepted</span>
+        {% elif est.status == 'rejected' %}<span class="badge badge-red">rejected</span>
+        {% elif est.status == 'sent' %}<span class="badge badge-yellow">sent</span>
+        {% else %}<span class="badge badge-blue">{{ est.status }}</span>{% endif %}
+      </td>
+      <td>{{ est.created_at.strftime('%Y-%m-%d') }}</td>
+      <td><a href="{{ url_for('main.estimate_detail', estimate_id=est.id) }}" class="btn" style="font-size:11px;">View</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <p style="color:var(--muted);">No estimates yet. Create your first estimate above.</p>
+</div>
+{% endif %}
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+{% endblock %}

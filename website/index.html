@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client Management &amp; Invoicing System — JAVA1KIND™</title>
+<meta name="description" content="Run clients, projects, estimates, invoices, payments and expenses from one local-first web app on your own machine.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0a0a0a;color:#d7d7d7;line-height:1.65}
+a{color:#e3c565}
+.serif{font-family:Georgia,'Times New Roman',serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem}
+nav{display:flex;gap:1.4rem;flex-wrap:wrap;align-items:baseline;padding:1.2rem 0;border-bottom:1px solid #333}
+nav b{color:#c9a227;letter-spacing:.14em;font-family:Georgia,serif}
+nav a{color:#cfcfcf;text-decoration:none;font-size:.92rem}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;padding:3.2rem 0}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.eyebrow{color:#a8a8a8;text-transform:uppercase;letter-spacing:.2em;font-size:.75rem}
+h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:clamp(2.1rem,4.6vw,3.3rem);line-height:1.12;color:#f5edd2;margin:.5rem 0 .9rem}
+h1 em{color:#c9a227}
+.lede{color:#c9c9c9;font-size:1.08rem}
+.btn{display:inline-block;background:#c9a227;color:#0a0a0a;font-weight:700;padding:.75rem 1.5rem;border-radius:4px;text-decoration:none;margin-top:1rem}
+.muted{color:#a8a8a8}
+.frame{position:relative;margin:0 0 18px 18px}
+.frame::before{content:"";position:absolute;inset:-18px auto auto -18px;width:100%;height:100%;border:1px solid #c9a227;z-index:0}
+.frame::after{content:"";position:absolute;right:-14px;bottom:-14px;width:64px;height:64px;border-right:3px solid #8f1d1d;border-bottom:3px solid #8f1d1d;z-index:2}
+.frame img{position:relative;z-index:1;width:100%;display:block}
+.silver{background:linear-gradient(180deg,#e9e9ec,#d4d4d9);color:#1c1c1e;margin:1rem 0 0;padding:3rem 0}
+.silver h2{color:#111}
+.silver .rule{border-top:3px double #8a6d14;width:72px;margin:.6rem 0 1.6rem}
+h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:2rem;color:#e3c565;margin:2.8rem 0 .3rem}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:0 3rem}
+@media(max-width:720px){.ledger{grid-template-columns:1fr}}
+.entry{display:grid;grid-template-columns:2.2rem 1fr;gap:.8rem;padding:1.15rem 0;border-bottom:1px solid #b9b9c0}
+.entry .no{font-family:Georgia,serif;color:#8f1d1d;font-size:1.15rem}
+.entry h3{margin:0 0 .35rem;font-family:Georgia,serif;font-weight:600;color:#111}
+.entry p{margin:0;color:#3c3c40;font-size:.96rem}
+.scope{max-width:820px;color:#c9c9c9;border-left:3px solid #8f1d1d;padding-left:1.2rem}
+.invoice{background:#f7f5ee;color:#1c1c1e;max-width:820px;margin:1.4rem 0;padding:2rem 2.2rem;box-shadow:0 24px 50px rgba(0,0,0,.5);position:relative}
+.invoice::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#c9a227,#8f1d1d,#c9a227)}
+.invoice .head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111;padding-bottom:.7rem;margin-bottom:.4rem}
+.invoice .head b{font-family:Georgia,serif;letter-spacing:.16em}
+.invoice .head span{color:#6b6b70;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:.98rem}
+th{text-align:left;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:#6b6b70;padding:.7rem .4rem;border-bottom:1px solid #c9c4b4}
+td{padding:.85rem .4rem;border-bottom:1px dotted #b9b3a0;vertical-align:top}
+td.amt{text-align:right;font-family:Georgia,serif;font-size:1.35rem;color:#111;white-space:nowrap}
+td.amt small{display:block;font-family:system-ui,sans-serif;font-size:.75rem;color:#6b6b70}
+.invoice .foot{padding-top:1rem;color:#3c3c40;font-size:.93rem}
+.invoice a{color:#8a6d14}
+pre{background:#111;border:1px solid #333;border-radius:6px;padding:1rem 1.2rem;overflow:auto;color:#e3c565}
+code{color:#e3c565}
+.brand{display:block;max-width:300px;width:70%;margin:2.8rem auto 0;border:1px solid #c9a227;border-radius:8px}
+footer{border-top:1px solid #333;margin-top:2.8rem;padding:1.8rem 0 2.4rem;color:#a8a8a8;font-size:.92rem;text-align:center}
+</style></head><body>
+<div class="wrap">
+<nav><b>JAVA1KIND™</b><a href="index.html">Product</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#run">How it runs</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:Java1kind@programmer.net">Contact</a></nav>
+<header class="hero">
+<div>
+<p class="eyebrow">JAVA1KIND™ · J1K-CMI-006 · v1.0.0</p>
+<h1>Client Management <em>&amp; Invoicing</em> System</h1>
+<p class="lede">Run clients, projects, estimates, invoices, payments and expenses from one local-first web app on your own machine.</p>
+<a class="btn" href="mailto:Java1kind@programmer.net">Contact to buy</a>
+<p class="muted">Self-hosted software. Runs on your machine with Python — Docker is not required.</p>
+</div>
+<figure class="frame"><img src="assets/hero.webp" alt="Elegant ledger books and blank invoice documents with golden seals beside a silver calculator"></figure>
+</header>
+</div>
+
+<section class="silver"><div class="wrap">
+<h2 id="features">The ledger of features</h2>
+<div class="rule"></div>
+<div class="ledger">
+<div class="entry"><span class="no">§1</span><div><h3>Clients, services &amp; projects</h3><p>Keep client records, a reusable service catalog, and project records linked to the client they belong to.</p></div></div>
+<div class="entry"><span class="no">§2</span><div><h3>Estimates that convert</h3><p>Build estimates with line items and tax, then convert an accepted estimate into an invoice.</p></div></div>
+<div class="entry"><span class="no">§3</span><div><h3>Invoices &amp; payments</h3><p>Decimal-based totals, tax calculation, partial and full payment recording, balance-due tracking, and a PDF invoice download (reportlab, installed by install.sh) with an HTML print-view fallback.</p></div></div>
+<div class="entry"><span class="no">§4</span><div><h3>Expenses &amp; reports</h3><p>Record expenses by category and vendor; reports summarize invoiced, paid, outstanding, expenses, net, per-client totals, and invoice status.</p></div></div>
+<div class="entry"><span class="no">§5</span><div><h3>Local account &amp; data</h3><p>First-run administrator setup and login. Data is stored in a local SQLite database under ~/.java1kind/cmi/.</p></div></div>
+</div>
+</div></section>
+
+<div class="wrap">
+<h2>Honest scope</h2>
+<p class="scope">Single local installation with one administrator account created at setup; there is no multi-user management screen and no online payment collection — payments are recorded manually. Keep the app on a trusted machine or network and back up the data directory.</p>
+
+<h2 id="pricing">Pricing</h2>
+<div class="invoice">
+<div class="head"><b>JAVA1KIND™</b><span>License tiers · one-time</span></div>
+<table>
+<tr><th>Tier</th><th>Terms</th><th style="text-align:right">Amount</th></tr>
+<tr><td><strong>Intro</strong></td><td>One-time license tier; scope confirmed at purchase.</td><td class="amt">$12<small>one-time</small></td></tr>
+<tr><td><strong>Pro</strong></td><td>One-time license tier; scope confirmed at purchase.</td><td class="amt">$25<small>one-time</small></td></tr>
+<tr><td><strong>Commercial</strong></td><td>One-time license tier; scope confirmed at purchase.</td><td class="amt">$38<small>one-time</small></td></tr>
+</table>
+<p class="foot">Tier licensing scope is confirmed at purchase. Contact <a href="mailto:Java1kind@programmer.net">Java1kind@programmer.net</a> to buy or ask which tier fits.</p>
+</div>
+
+<h2 id="run">How it runs</h2>
+<p>Requirements: Python 3.9 or higher on macOS, Linux, or Windows via WSL2. No Docker required.</p>
+<pre>./install.sh
+./start.sh
+# open http://127.0.0.1:5006</pre>
+<p>Then open the address above and create your administrator account on first run. Stop it with <code>./stop.sh</code> and check it with <code>./status.sh</code>.</p>
+
+<h2>Contact</h2>
+<p>Email <a href="mailto:Java1kind@programmer.net">Java1kind@programmer.net</a> for purchase, licensing, or support questions.</p>
+<p><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+<img class="brand" src="assets/brand.webp" alt="JAVA1KIND™ brand artwork in black, gold and silver">
+<footer><p>Copyright © 2026 Devin B. Royal. All Rights Reserved.</p>
+<p>Questions: <a href="mailto:Java1kind@programmer.net">Java1kind@programmer.net</a></p></footer>
+</div>
+</body></html>
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->

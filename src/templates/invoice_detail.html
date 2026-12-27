@@ -1,0 +1,167 @@
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.number }}{% endblock %}
+{% block sidebar_title %}Client Management & Invoicing{% endblock %}
+{% block sidebar_nav %}
+<a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+<a href="{{ url_for('main.clients') }}">Clients</a>
+<a href="{{ url_for('main.projects') }}">Projects</a>
+<a href="{{ url_for('main.estimates') }}">Estimates</a>
+<a href="{{ url_for('main.invoices') }}" class="active">Invoices</a>
+<a href="{{ url_for('main.expenses') }}">Expenses</a>
+<a href="{{ url_for('main.services') }}">Services</a>
+<a href="{{ url_for('main.reports') }}">Reports</a>
+{% endblock %}
+{% block content %}
+<div class="header">
+  <div>
+    <a href="{{ url_for('main.invoices') }}" style="font-size:12px;color:var(--muted);">← Invoices</a>
+    <h1 style="font-size:1.3rem;font-weight:700;margin-top:4px;">Invoice {{ invoice.number }}</h1>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="{{ url_for('main.invoice_pdf', invoice_id=invoice.id) }}" target="_blank" class="btn btn-primary">📄 Download PDF</a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;">
+  <div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <div style="font-size:1.5rem;font-weight:700;">{{ invoice.number }}</div>
+          <div style="color:var(--muted);font-size:12px;">Client: <a href="{{ url_for('main.client_detail', client_id=invoice.client_id) }}">{{ invoice.client.name }}</a></div>
+          {% if invoice.due_date %}<div style="color:var(--muted);font-size:12px;">Due: {{ invoice.due_date }}</div>{% endif %}
+        </div>
+        <div>
+          {% if invoice.status == 'paid' %}<span class="badge badge-green" style="font-size:14px;padding:6px 12px;">PAID</span>
+          {% elif invoice.status == 'partial' %}<span class="badge badge-yellow" style="font-size:14px;padding:6px 12px;">PARTIAL</span>
+          {% elif invoice.status == 'overdue' %}<span class="badge badge-red" style="font-size:14px;padding:6px 12px;">OVERDUE</span>
+          {% else %}<span class="badge badge-blue" style="font-size:14px;padding:6px 12px;">{{ invoice.status|upper }}</span>{% endif %}
+        </div>
+      </div>
+      {% if invoice.notes %}<p style="color:var(--muted);font-size:13px;">{{ invoice.notes }}</p>{% endif %}
+    </div>
+
+    <!-- Line Items -->
+    <div class="card">
+      <h2 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">Line Items</h2>
+      {% if line_items %}
+      <table>
+        <thead><tr><th>Description</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Total</th></tr></thead>
+        <tbody>
+        {% for li in line_items %}
+        <tr>
+          <td>{{ li.description }}</td>
+          <td style="text-align:right;">{{ "%.2f"|format(li.quantity|float) }}</td>
+          <td style="text-align:right;">${{ "%.2f"|format(li.unit_price|float) }}</td>
+          <td style="text-align:right;">${{ "%.2f"|format(li.total|float) }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3" style="text-align:right;font-weight:600;">Subtotal</td><td style="text-align:right;">${{ "%.2f"|format(invoice.subtotal|float) }}</td></tr>
+          {% if invoice.tax_rate and invoice.tax_rate|float > 0 %}
+          <tr><td colspan="3" style="text-align:right;">Tax ({{ "%.2f"|format(invoice.tax_rate|float) }}%)</td>
+              <td style="text-align:right;">${{ "%.2f"|format((invoice.total|float - invoice.subtotal|float)) }}</td></tr>
+          {% endif %}
+          <tr style="font-weight:700;font-size:1rem;"><td colspan="3" style="text-align:right;">TOTAL</td><td style="text-align:right;">${{ "%.2f"|format(invoice.total|float) }}</td></tr>
+          <tr><td colspan="3" style="text-align:right;color:var(--success);">Paid</td><td style="text-align:right;color:var(--success);">${{ "%.2f"|format(invoice.amount_paid|float) }}</td></tr>
+          <tr style="font-weight:700;color:var(--warning);"><td colspan="3" style="text-align:right;">Balance Due</td><td style="text-align:right;">${{ "%.2f"|format(invoice.balance_due|float) }}</td></tr>
+        </tfoot>
+      </table>
+      {% else %}
+      <p style="color:var(--muted);font-size:13px;">No line items yet.</p>
+      {% endif %}
+
+      <h3 style="font-size:0.85rem;font-weight:700;margin:16px 0 10px;">Add Line Item</h3>
+      <form method="POST" action="{{ url_for('main.invoice_add_line', invoice_id=invoice.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end;">
+          <div class="field"><label>Description</label><input name="description" required type="text"></div>
+          <div class="field"><label>Qty</label><input name="quantity" type="number" step="0.01" value="1" required></div>
+          <div class="field"><label>Unit Price ($)</label><input name="unit_price" type="number" step="0.01" value="0" required></div>
+          <button type="submit" class="btn btn-primary" style="margin-bottom:1px;">Add</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Payments -->
+    <div class="card">
+      <h2 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">Payments</h2>
+      {% if payments %}
+      <table>
+        <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead>
+        <tbody>
+        {% for p in payments %}
+        <tr>
+          <td>{{ p.payment_date }}</td>
+          <td>${{ "%.2f"|format(p.amount|float) }}</td>
+          <td>{{ p.method }}</td>
+          <td>{{ p.reference or '—' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color:var(--muted);font-size:13px;">No payments recorded.</p>
+      {% endif %}
+
+      {% if invoice.balance_due|float > 0 %}
+      <h3 style="font-size:0.85rem;font-weight:700;margin:16px 0 10px;">Record Payment</h3>
+      <form method="POST" action="{{ url_for('main.invoice_payment', invoice_id=invoice.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:8px;align-items:end;">
+          <div class="field"><label>Amount ($)</label><input name="amount" type="number" step="0.01" value="{{ "%.2f"|format(invoice.balance_due|float) }}" required></div>
+          <div class="field"><label>Date</label><input name="payment_date" type="date" value="{{ now_date }}"></div>
+          <div class="field"><label>Method</label>
+            <select name="method">
+              <option value="cash">Cash</option>
+              <option value="check">Check</option>
+              <option value="bank_transfer">Bank Transfer</option>
+              <option value="credit_card">Credit Card</option>
+              <option value="paypal">PayPal</option>
+              <option value="venmo">Venmo</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field"><label>Reference</label><input name="reference" type="text" placeholder="Check #, Tx ID…"></div>
+          <button type="submit" class="btn btn-primary" style="margin-bottom:1px;">Record</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Sidebar summary -->
+  <div>
+    <div class="card">
+      <h3 style="font-size:0.85rem;font-weight:700;margin-bottom:12px;">Summary</h3>
+      <div style="font-size:13px;">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
+          <span>Subtotal</span><span>${{ "%.2f"|format(invoice.subtotal|float) }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
+          <span>Total</span><strong>${{ "%.2f"|format(invoice.total|float) }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);color:var(--success);">
+          <span>Paid</span><span>${{ "%.2f"|format(invoice.amount_paid|float) }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-weight:700;color:var(--warning);">
+          <span>Balance Due</span><span>${{ "%.2f"|format(invoice.balance_due|float) }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:0.85rem;font-weight:700;margin-bottom:8px;">Actions</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <a href="{{ url_for('main.invoice_pdf', invoice_id=invoice.id) }}" target="_blank" class="btn btn-primary">📄 PDF / Print</a>
+        <a href="{{ url_for('main.client_detail', client_id=invoice.client_id) }}" class="btn">View Client</a>
+        {% if invoice.project_id %}
+        <a href="{{ url_for('main.project_detail', project_id=invoice.project_id) }}" class="btn">View Project</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Copyright © 2026 Devin B. Royal. All Rights Reserved. -->
+{% endblock %}
